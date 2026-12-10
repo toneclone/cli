@@ -105,8 +105,7 @@ release:
 
     ### Homebrew
     ```bash
-    brew tap toneclone/toneclone
-    brew install toneclone
+    brew install toneclone/toneclone/toneclone
     ```
 
     **Full Changelog**: https://github.com/toneclone/cli/compare/{{.PreviousTag}}...{{.Tag}}
