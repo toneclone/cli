@@ -61,19 +61,30 @@ detect_platform() {
     echo "${os}_${arch}.${ext}"
 }
 
-# Get latest release version from GitHub API
+# Get latest release version.
+# Prefer the github.com/.../releases/latest redirect: unlike the REST API it is
+# not limited to 60 unauthenticated requests/hour per IP, which shared IPs
+# (offices, CI runners) hit regularly. Fall back to the API if that fails.
 get_latest_version() {
+    local tag=""
     if command -v curl >/dev/null 2>&1; then
-        curl -s "https://api.github.com/repos/${GITHUB_REPO}/releases/latest" | \
-            grep '"tag_name":' | \
-            sed -E 's/.*"([^"]+)".*/\1/'
+        tag=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
+            "https://github.com/${GITHUB_REPO}/releases/latest" 2>/dev/null | sed -n 's#.*/releases/tag/##p')
+        if [[ -z "$tag" ]]; then
+            tag=$(curl -fsS "https://api.github.com/repos/${GITHUB_REPO}/releases/latest" 2>/dev/null | \
+                grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+        fi
     elif command -v wget >/dev/null 2>&1; then
-        wget -qO- "https://api.github.com/repos/${GITHUB_REPO}/releases/latest" | \
-            grep '"tag_name":' | \
-            sed -E 's/.*"([^"]+)".*/\1/'
+        tag=$(wget -S --spider "https://github.com/${GITHUB_REPO}/releases/latest" 2>&1 | \
+            sed -n 's#.*[Ll]ocation: .*/releases/tag/\([^[:space:]]*\).*#\1#p' | tail -1)
+        if [[ -z "$tag" ]]; then
+            tag=$(wget -qO- "https://api.github.com/repos/${GITHUB_REPO}/releases/latest" 2>/dev/null | \
+                grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+        fi
     else
         error "Neither curl nor wget is available. Please install one of them."
     fi
+    echo "$tag"
 }
 
 # Determine installation directory
