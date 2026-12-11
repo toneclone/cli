@@ -1,0 +1,32 @@
+name: Check HOMEBREW_TOKEN
+
+# Manual check that the HOMEBREW_TOKEN secret can still push to the tap,
+# without changing it. Run this after rotating the token, or before a
+# release if the last one failed at the Homebrew formula step.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dry-run push to toneclone/homebrew-toneclone
+        env:
+          HOMEBREW_TOKEN: ${{ secrets.HOMEBREW_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$HOMEBREW_TOKEN" ]; then
+            echo "::error::HOMEBREW_TOKEN is not set"; exit 1
+          fi
+          remote="https://x-access-token:${HOMEBREW_TOKEN}@github.com/toneclone/homebrew-toneclone.git"
+          git clone --quiet --depth 1 "$remote" tap
+          cd tap
+          git config user.name "token-check"
+          git config user.email "token-check@users.noreply.github.com"
+          git commit --quiet --allow-empty -m "token check (dry run, never pushed)"
+          # --dry-run asks GitHub to authorize the push but writes nothing.
+          git push --dry-run origin HEAD:refs/heads/token-check-dry-run
+          echo "HOMEBREW_TOKEN can push to toneclone/homebrew-toneclone"
