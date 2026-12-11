@@ -17,6 +17,28 @@ A powerful command-line interface for ToneClone, the AI-powered writing assistan
 
 ## Installation
 
+> **Using Claude or ChatGPT?** You can also connect ToneClone with no install: the [Claude Connectors Directory](https://claude.ai/directory/toneclone) (claude.ai, Claude Desktop and Claude Code) or the [ChatGPT plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6af7b772f4d8819182a4bfa620eb08e7). Other MCP clients can use `https://mcp.toneclone.ai/mcp`; see [toneclone.ai/mcp](https://toneclone.ai/mcp/).
+
+### Install script (macOS and Linux)
+
+```bash
+curl -sSL https://cli.toneclone.ai | bash
+```
+
+Set `INSTALL_DIR` to choose where the binary goes, or `VERSION` (for example `VERSION=v1.2.2`) to pin a release.
+
+### Homebrew (macOS and Linux)
+
+```bash
+brew install toneclone/toneclone/toneclone
+```
+
+Use the fully qualified name. Since Homebrew 6, `brew tap toneclone/toneclone && brew install toneclone` fails with "Refusing to load formula ... from untrusted tap". Installing by full name trusts only this formula, and `brew upgrade toneclone` works as usual afterwards.
+
+### Download a release
+
+Prebuilt binaries for macOS, Linux and Windows are on the [releases page](https://github.com/toneclone/cli/releases/latest).
+
 ### Build from Source
 
 ```bash
