@@ -73,3 +73,20 @@ jobs:
           brew trust toneclone/ci-audit
           cp "$formula" "$(brew --repository toneclone/ci-audit)/Formula/"
           brew audit --strict --formula toneclone/ci-audit/toneclone
+
+  install-script:
+    # Run scripts/install.sh (served at https://cli.toneclone.ai) from this
+    # checkout, on clean macOS and Linux runners, and check the installed binary.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install latest release with scripts/install.sh
+        run: |
+          INSTALL_DIR="$RUNNER_TEMP/tc-bin" bash scripts/install.sh
+          out=$("$RUNNER_TEMP/tc-bin/toneclone" --version)
+          echo "$out"
+          echo "$out" | grep -Eq 'toneclone version [0-9]+\.[0-9]+\.[0-9]+'
