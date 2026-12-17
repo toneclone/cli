@@ -21,7 +21,7 @@ windows:
       - cd {{.Path}}
       - export SESSION_NAME={{.Name}}
     panes:
-      - 'pi -c'
+      - {{yamlQuote .AgentCommand}}
 
   - window_name: repo-root
     layout: tiled
